@@ -1,5 +1,7 @@
 #include "display.h"
 
+#define DISPLAYAMOUNT 2 // TODO: Increase this when more displays are added!
+
 // The values of the variables below tell us the number of the Arduino digital pin in which the referenced shift register pin is connected to.
 uint8_t dataPin = 8; // A variable for the Serial Data Input pin (SER). The next bit value to be written to the shift register is 0 (LOW) or 1 (HIGH).
 uint8_t oePin = 9; // A variable for the Output Enable pin (QA-QH). LOW = QA-QH outputs are used, HIGH = QA-QH outputs are not used.
@@ -88,18 +90,22 @@ static void writeCharByte(byte pattern, bool last) {
 }
 
 bool printChar(char character, bool last) {
+  // Write zero if space is given as a parameter
   if(character == ' ') {
     writeCharByte(0, last);
     return true;
   }
 
   for (int i = 0; i < sizeof(chars) / sizeof(chars[0]); i++) {
+    // Skip the first iteration because it's a char
     if (character != chars[i][0]) continue;
 
     byte pattern = 0;
 
     for (int bit = 0; bit < 8; bit++) {
-      pattern |= chars[i][bit + 1] << bit;
+      pattern |= chars[i][bit + 1] << bit;        // Moves a bit pattern into a variable to be written to the display
+                                                  // First element is a char so the we start from the second element
+                                                  // Example for 'a': 1110111
     }
 
     writeCharByte(pattern, last);
@@ -115,13 +121,15 @@ void printString(const char* str) {
   static const char* previousText = nullptr;
   static bool scrolling = false;
 
+  // If the string is different from the previous one, reset the index and scrolling state
   if(previousText != str) {
     previousText = str;
     index = 0;
-    scrolling = strlen(str) > 2;
+    scrolling = strlen(str) > DISPLAYAMOUNT;      // If the string is longer than DISPLAYAMOUNT characters enable scrolling.
     timer = millis();
   }
 
+  // Wait 500ms and increment the index if scrolling is enabled
   if(scrolling && utils::wait(500, timer)) {
     timer = millis();
     index++;
@@ -130,6 +138,8 @@ void printString(const char* str) {
   if(index >= strlen(str) + 1) {
     index = 0;
   }
+
+  // Print
 
   char first = ' ';
   char second = ' ';
