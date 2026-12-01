@@ -1,7 +1,9 @@
 #include "display.h"
 #include "buttons.h"
 #include "leds.h"
+#include "buzzer.h"
 #include "SpedenSpelit.h"
+#include "pitches.h"
 
 // meininki
 
@@ -48,6 +50,9 @@ void loop() {
 
   gameInput();
 
+  if(gameStarted) {
+    playSong();
+  }
   if(!gameStarted && buttonNumber != -1) startTheGame();
   if(buttonNumber >= 0 && buttonNumber < 4) checkGame(buttonNumber);
   buttonNumber = -1;                          // Reset button number for next cycle
@@ -169,7 +174,7 @@ void checkGame(byte lastButtonPress) {
       return;
     }
 
-    writeHighAndLowNumber(score / 10, score % 10);
+    writeHighAndLowNumber(score / 1000, score / 100, score / 10, score % 10);
 
     Serial.print("Score: ");
     Serial.println(score);
@@ -214,6 +219,7 @@ void endTheGame(int scoreReached) {
   // Clear the display and leds
   clearAllLeds();
   writeByte(0, true);
+  stopSong();
 
   // Wait before going back to idle so the player sees their score
   // Done as an if statement at the top of loop()

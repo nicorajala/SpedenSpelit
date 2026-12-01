@@ -45,7 +45,7 @@ void writeByte(uint8_t number, bool last);
   uint8_t ones: number 0,1,..,9
   
 */
-void writeHighAndLowNumber(uint8_t tens,uint8_t ones);
+void writeHighAndLowNumber(uint8_t thousands, uint8_t hundreds, uint8_t tens, uint8_t ones);
 
 /*
   WriteCharByte subroutine writes a character to the 7-segment display.

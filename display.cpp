@@ -1,6 +1,6 @@
 #include "display.h"
 
-#define DISPLAYAMOUNT 2 // TODO: Increase this when more displays are added!
+#define DISPLAYAMOUNT 4
 
 // The values of the variables below tell us the number of the Arduino digital pin in which the referenced shift register pin is connected to.
 uint8_t dataPin = 8; // A variable for the Serial Data Input pin (SER). The next bit value to be written to the shift register is 0 (LOW) or 1 (HIGH).
@@ -68,7 +68,9 @@ void writeByte(uint8_t bits,bool last) {
   }
 }
 
-void writeHighAndLowNumber(uint8_t tens, uint8_t ones) {
+void writeHighAndLowNumber(uint8_t thousands, uint8_t hundreds, uint8_t tens, uint8_t ones) {
+  writeByte(thousands, false);
+  writeByte(hundreds, false);
   writeByte(tens, false);
   writeByte(ones, true);
 }
@@ -143,12 +145,18 @@ void printString(const char* str) {
 
   char first = ' ';
   char second = ' ';
+  char third = ' ';
+  char fourth = ' ';
 
   if(index < strlen(str)) first = str[index];
   if(index + 1 < strlen(str)) second = str[index + 1];
+  if(index + 2 < strlen(str)) third = str[index + 2];
+  if(index + 3 < strlen(str)) fourth = str[index + 3];
 
   printChar(first, false);
-  printChar(second, true);
+  printChar(second, false);
+  printChar(third, false);
+  printChar(fourth, true);
 }
 
 void showResult(byte number) {
@@ -158,5 +166,5 @@ void showResult(byte number) {
   tens = number / 10;     // The number is then divided by ten to get the tens.
   Serial.print(tens);
   Serial.println(ones);
-  writeHighAndLowNumber(tens, ones);
+  writeHighAndLowNumber(number/1000, number/100, tens, ones);
 }
